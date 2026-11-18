@@ -21,8 +21,20 @@ rowNorm2 = sum(X.^2,2);
 useKnnsearch = opts.graph_use_knnsearch && exist('knnsearch','file') == 2;
 if useKnnsearch
     [idx,dist] = knnsearch(X,X,'K',k+1);
-    neighborIndex = idx(:,2:end);
-    neighborD2 = dist(:,2:end).^2;
+    %     neighborIndex = idx(:,2:end);
+    %     neighborD2 = dist(:,2:end).^2;
+    for i = 1:n
+        nonself = idx(i,:) ~= i;
+        js = idx(i,nonself);
+        ds = dist(i,nonself);
+
+        if numel(js) < k
+            error('Insufficient non-self neighbors.');
+        end
+
+        neighborIndex(i,:) = js(1:k);
+        neighborD2(i,:) = ds(1:k).^2;
+    end
 else
     for first = 1:blockSize:n
         last = min(n,first+blockSize-1);
@@ -38,7 +50,7 @@ else
 end
 
 sigma = sqrt(max(neighborD2(:,end),eps));
-I = repelem((1:n)',k,1);
+I = repmat((1:n)',k,1);
 J = neighborIndex(:);
 D2v = neighborD2(:);
 
