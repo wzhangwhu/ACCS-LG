@@ -1,15 +1,35 @@
 function Z = accslg_soft_anchor_assignment(X,C,temp)
-%SOFT_ANCHOR_ASSIGNMENT Gaussian soft assignment to anchor centers.
+%ACCSLG_SOFT_ANCHOR_ASSIGNMENT Numerically stable Gaussian soft assignment.
+% X: n-by-d data matrix
+% C: m-by-d anchor-center matrix
+% Each output row sums to one when C is nonempty.
+
 if isempty(C)
     Z = zeros(size(X,1),0);
     return;
 end
-D = squared_euclidean_distance(X,C);
+
+if size(X,2) ~= size(C,2)
+    error('X and C must have the same feature dimension.');
+end
+
+if any(~isfinite(X(:))) || any(~isfinite(C(:)))
+    error('X and C must contain finite values.');
+end
+
+% Squared Euclidean distances
+D = bsxfun(@plus,sum(X.^2,2),sum(C.^2,2)') ...
+    - 2*(X*C');
+D = max(D,0);
+
+% Adaptive temperature: retain the original definition
 if nargin < 3 || isempty(temp)
     nearest = min(D,[],2);
     temp = median(sqrt(max(nearest,0)+eps));
-    if temp <= 0 || ~isfinite(temp)
-        positive = sqrt(D(D>0));
+
+    if ~isfinite(temp) || temp <= 0
+        positive = sqrt(D(D > 0 & isfinite(D)));
+
         if isempty(positive)
             temp = 1;
         else
@@ -17,24 +37,26 @@ if nargin < 3 || isempty(temp)
         end
     end
 end
-Z = exp(-D/(2*temp^2+eps));
-rowSum = sum(Z,2);
-bad = rowSum <= realmin;
-if any(bad)
-    [~,j] = min(D(bad,:),[],2);
-    Z(bad,:) = 0;
-    rows = find(bad);
-    for t = 1:numel(rows)
-        Z(rows(t),j(t)) = 1;
-    end
-    rowSum = sum(Z,2);
-end
-Z = bsxfun(@rdivide,Z,max(rowSum,eps));
+
+if ~isscalar(temp) || ~isfinite(temp) || temp <= 0
+    error('The soft-assignment temperature must be finite and positive.');
 end
 
-function D = squared_euclidean_distance(X,C)
-xx = sum(X.^2,2);
-cc = sum(C.^2,2)';
-D = bsxfun(@plus,xx,cc)-2*(X*C');
-D(D < 0) = 0;
+% Numerically stable Gaussian softmax
+denom = 2*temp^2+eps;
+
+logW = -D/denom;
+logW = bsxfun(@minus,logW,max(logW,[],2));
+
+Z = exp(logW);
+
+% Row-wise normalization
+rs = sum(Z,2);
+
+if any(rs <= 0) || any(~isfinite(rs))
+    error('Numerically invalid soft assignment.');
+end
+
+Z = bsxfun(@rdivide,Z,rs);
+
 end
