@@ -23,3 +23,5 @@ run_ACCS_LG_MVC_main
 
 The main paper settings are already specified in `run_ACCS_LG_MVC_main.m`:
 `q=50`, `lambda=1e-1`, `eta=1e-2`, `rho_s=0.35`, and `k_g=10`.
+
+Use MATLAB **R2022b** (the tested version). Keep all files and `subfun/` together.
