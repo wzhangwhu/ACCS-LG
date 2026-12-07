@@ -6,8 +6,8 @@ MATLAB implementation of **Adaptive Anchor Capacity Learning via Common-Specific
 
 ```text
 ACCS_LG_GitHub_Core/
-├── run_ACCS_LG.m              # Main running script
-├── ACCS_LG.m                  # Core ACCS-LG optimization algorithm
+├── run_ACCS_LG_MVC_main.m              # Main running script
+├── ACCS_LG_MVC.m                  # Core ACCS-LG optimization algorithm
 ├── load_multiview_data.m      # Multi-view dataset loader
 ├── Clustering8Measure_1.m     # Clustering evaluation
 └── utils/                     # Required auxiliary functions
@@ -18,8 +18,8 @@ ACCS_LG_GitHub_Core/
 Place the `.mat` datasets in `./data/` (or add your dataset folder to the MATLAB path), then run:
 
 ```matlab
-run_ACCS_LG
+run_ACCS_LG_MVC_main
 ```
 
-The main paper settings are already specified in `run_ACCS_LG.m`:
+The main paper settings are already specified in `run_ACCS_LG_MVC_main.m`:
 `q=50`, `lambda=1e-1`, `eta=1e-2`, `rho_s=0.35`, and `k_g=10`.
